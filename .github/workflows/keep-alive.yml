@@ -1,0 +1,40 @@
+
+name: Keep Render Backend Alive
+
+on:
+  schedule:
+    - cron: "*/13 * * * *"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+
+    steps:
+      - name: Send request to FastAPI backend
+        env:
+          BACKEND_URL: ${{ secrets.BACKEND_URL }}
+
+        run: |
+          if [ -z "$BACKEND_URL" ]; then
+            echo "ERROR: BACKEND_URL secret is not configured."
+            exit 1
+          fi
+
+          echo "Sending request to backend..."
+
+          curl --location \
+            --max-time 30 \
+            --silent \
+            --show-error \
+            --output /dev/null \
+            --write-out "HTTP status: %{http_code}\n" \
+            --fail \
+            "$BACKEND_URL"
+
+          echo "Backend request completed successfully."
