@@ -3,7 +3,7 @@ name: Keep Render Backend Alive
 
 on:
   schedule:
-    - cron: "*/13 * * * *"
+    - cron: "7/13 * * * *"
 
   workflow_dispatch:
 
